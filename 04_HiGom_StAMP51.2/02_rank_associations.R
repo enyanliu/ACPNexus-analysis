@@ -1,0 +1,41 @@
+# Drug sensitivity in the matched PRISM cohort from Supplementary Table 8
+library(data.table)
+setDTthreads(2)
+set.seed(23122026)
+dir.create("results",showWarnings=FALSE)
+x=fread("data/sensitivity_ranks.tsv")
+stopifnot(nrow(x)==684)
+h=factor(x$block)
+a=x$B4GALT5
+b=x$sensitivity
+ar=resid(lm(a~h))
+br=resid(lm(b~h))
+ix=split(seq_along(a),h)
+fwrite(data.table(expression=ar,sensitivity=br),"results/partial_ranks.tsv",sep="\t")
+B=20000
+null=replicate(B,{
+ new=ar
+ for(i in ix)new[i]=ar[i[sample.int(length(i))]]
+ sum(new*br)
+})
+p=(1+sum(abs(null)>=abs(sum(ar*br))-1e-10))/(1+B)
+bootstrap=replicate(5000,{
+ j=unlist(lapply(ix,function(i)i[sample.int(length(i),length(i),TRUE)]),use.names=FALSE)
+ cor(resid(lm(rank(a[j])~h[j])),resid(lm(rank(b[j])~h[j])))
+})
+u=data.table(obs=cor(ar,br),perm_P=p,lo=unname(quantile(bootstrap,.025)),hi=unname(quantile(bootstrap,.975)))
+print(u)
+fwrite(u,"results/uncertainty.tsv",sep="\t")
+test=function(gene,endpoint){
+ aa=x[[gene]];bb=x[[endpoint]]
+ obj=lm(bb~aa+h);X=model.matrix(obj);V=solve(crossprod(X))
+ meat=crossprod(X*as.numeric(residuals(obj)/(1-hatvalues(obj))))
+ se=sqrt((V%*%meat%*%V)[2,2])
+ data.table(gene=gene,endpoint=endpoint,rho=cor(resid(lm(aa~h)),resid(lm(bb~h))),
+ HC3_P=2*pt(-abs(coef(obj)[2]/se),obj$df.residual))
+}
+res=rbindlist(lapply(c("B4GALT5","UGCG","ST3GAL5","CCL5"),function(z)
+ rbindlist(lapply(c("sensitivity","D1","D2","D3","D4"),function(k)test(z,k)))))
+res[,BH20:=p.adjust(HC3_P,"BH")]
+fwrite(res,"results/joint_tests.tsv",sep="\t")
+print(res[gene=="B4GALT5"])
