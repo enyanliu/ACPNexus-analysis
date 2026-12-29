@@ -26,11 +26,15 @@ Selected R and Python scripts for the ACPNexus manuscript cover multiomics proce
 
 **Figure 7, Supplementary Figure 1 and Supplementary Tables 6–8.** The analysis compares a HiGom knockout screen in MM96L melanoma cells ([GSE307218](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE307218)) with expression in two StAMP51.2-resistant OCI-AML3 populations ([GSE315958](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE315958)). A separate analysis tests whether baseline expression tracks drug sensitivity across cancer models.
 
-- [00_prepare_inputs.py](04_HiGom_StAMP51.2/00_prepare_inputs.py) assembles gene and guide effects, batch 2 counts and the study-wide expression contrast. It matches [PRISM responses](https://doi.org/10.1158/0008-5472.32530964) to [DepMap Public 26Q1](https://depmap.org/portal/data_page/), integrates responses over log dose and calculates ranks for 684 models.
+The [v9 analysis notes](04_HiGom_StAMP51.2/README.md) describe the five input tables, [software versions](04_HiGom_StAMP51.2/versions.txt) and [SHA-256 checksums](04_HiGom_StAMP51.2/SHA256SUMS) for the published scripts and documentation. The input tables are not bundled. Once the tables are prepared, the three R scripts can reproduce both figures offline.
+
+- [00_prepare_inputs.py](04_HiGom_StAMP51.2/00_prepare_inputs.py) builds the five tables from the original studies and the ACPNexus expression contrast. It matches drug responses to expression profiles, integrates responses over log dose and calculates ranks for 684 models.
 - [01_cross_study.R](04_HiGom_StAMP51.2/01_cross_study.R) identifies the ten published screen hits before matching expression data. It compares each resistant population with shared vehicle controls and examines how guide coverage and ranking choices affect the comparison across 11,006 shared genes.
 - [02_rank_associations.R](04_HiGom_StAMP51.2/02_rank_associations.R) estimates tissue-adjusted rank correlations, performs 20,000 within-tissue permutations and 5,000 stratified bootstrap resamples, and adjusts 20 robust regression tests for multiple comparisons.
 - [03_figures.R](04_HiGom_StAMP51.2/03_figures.R) draws Figure 7 and Supplementary Figure 1 from the cross-study and drug sensitivity results.
 
 ## Data and scope
 
-[ACPNexus](https://bis.zju.edu.cn/acpnexus/) provides [downloads](https://bis.zju.edu.cn/acpnexus/download/) of the peptide catalogue, knowledge graph and processed multiomics data. This repository contains selected analysis code only. Some scripts depend on archived R objects, the study-wide expression contrast, source assertion and review records, or a resolved SQLite snapshot with publication years supplemented from PubMed. These inputs and third-party data files are excluded from the repository.
+[ACPNexus](https://bis.zju.edu.cn/acpnexus/) provides [downloads](https://bis.zju.edu.cn/acpnexus/download/) of the peptide catalogue, knowledge graph and processed multiomics data. Sections 01–03 contain selected scripts. Their archived R objects, source assertions, review records, resolved SQLite snapshot and supplementary publication dates are outside this repository.
+
+Section 04 uses GSE307218 and GSE315958 together with [Adhikary et al., PRISM supplementary data](https://doi.org/10.1158/0008-5472.32530964) and [DepMap, Broad Institute, Public 26Q1](https://depmap.org/portal/data_page/). The original measurements and processed data tables are excluded from this repository.

@@ -1,0 +1,6 @@
+# Preserve the exact bytes covered by the v9 SHA256SUMS file on all platforms.
+04_HiGom_StAMP51.2/*.R -text
+04_HiGom_StAMP51.2/*.py -text
+04_HiGom_StAMP51.2/README.md -text
+04_HiGom_StAMP51.2/versions.txt -text
+04_HiGom_StAMP51.2/SHA256SUMS -text

@@ -39,3 +39,4 @@ res=rbindlist(lapply(c("B4GALT5","UGCG","ST3GAL5","CCL5"),function(z)
 res[,BH20:=p.adjust(HC3_P,"BH")]
 fwrite(res,"results/joint_tests.tsv",sep="\t")
 print(res[gene=="B4GALT5"])
+
